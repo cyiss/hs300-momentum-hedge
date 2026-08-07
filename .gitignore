@@ -4,3 +4,5 @@ __pycache__/
 bt_price_cache.pkl
 price_cache.pkl
 report_cache.json
+*.log
+*.txt

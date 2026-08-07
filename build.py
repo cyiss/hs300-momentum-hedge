@@ -3,7 +3,7 @@
 import server, json, os
 
 report = server.build_report()
-BT_FILE = os.path.join(os.path.dirname(__file__), "backtest_5y.json")
+BT_FILE = os.path.join(os.path.dirname(__file__), "backtest_5y_pit.json")
 if os.path.exists(BT_FILE):
     report["backtest"] = json.load(open(BT_FILE, encoding="utf-8"))
 

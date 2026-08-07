@@ -298,7 +298,7 @@ def build_report():
         },
         "full_momentum": momentum_list[:30],
         "backtest": None,
-        "all_holdings": [{"symbol": m["symbol"], "momentum": m["momentum"], "momentum_5d": m.get("momentum_5d"), "price": m["price"]} for m in top_k],
+        "all_holdings": [{"symbol": m["symbol"], "name": m.get("name",""), "momentum": m["momentum"], "momentum_5d": m.get("momentum_5d"), "price": m["price"]} for m in top_k],
     }
 
     with open(DATA_FILE, "w") as f:

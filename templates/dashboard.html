@@ -189,7 +189,6 @@ function cls(val) { return val>0?'up':(val<0?'down':''); }
   document.getElementById('holdings-tbody').innerHTML = h.map((m,i)=>
     '<tr><td>'+(i+1)+'</td><td><b>'+m.symbol+'</b></td><td>'+(m.name||'')+'</td>'+
     '<td class="'+cls(m.momentum)+'">'+fmt(m.momentum)+'%</td>'+
-    '<td class="'+cls(m.momentum)+'">'+fmt(m.momentum)+'%</td>'+
     '<td class="'+(m.momentum_5d>0?'up':(m.momentum_5d<0?'down':''))+'">'+(m.momentum_5d!=null?fmt(m.momentum_5d)+'%':'-')+'</td>'+
     '<td>'+fmt(m.price,2)+'</td><td>'+fmt(100/TOP_K||20,0)+'%</td></tr>'
   ).join('') || '<tr><td colspan="7" style="color:#999;">无数据</td></tr>';

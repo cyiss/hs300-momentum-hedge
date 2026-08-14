@@ -156,28 +156,27 @@ REBALANCE_HISTORY = [
 
 def get_pit_pools(end_pool):
     """从终点名单出发，逆向每次调样，生成每个时点的PIT股票池。
-    返回 {生效日 → {调样后池}}，以及初始池(2020-12)。
+    返回 {生效日 → 该日调样【后】的池}，以及初始池(2020-12)。
+
+    v3修复: 原实现把 pools[d] 存成了调样【前】的名单，而 get_pool_at 取
+    "最近的不晚于查询日"的键，导致任意时点用的都是上一期名单（整体滞后
+    约6个月，且终点名单永远用不到）。现在先存后undo，pools[d] 即 d 起生效的池。
     """
     pools = {}
     current = set(end_pool)
-    
-    # 按日期倒序处理
+
+    # 按日期倒序处理：处理 d 之前，current 是 d 调样后的池 → 先存再逆向
     sorted_reb = sorted(REBALANCE_HISTORY, key=lambda x: x["date"], reverse=True)
-    
+
     for rb in sorted_reb:
         d = rb["date"]
-        added = set(rb["added"])
-        removed = set(rb["removed"])
-        
-        # 逆向：取消这次的调入、恢复这次的调出
-        current = current - added
-        current = current | removed
-        
         pools[d] = sorted(current)
-    
-    # 最后一次处理完后，current = 2021-12-10之前的名单（即2020-12的名单）
+        # 逆向：取消这次的调入、恢复这次的调出 → 得到 d 之前的名单
+        current = (current - set(rb["added"])) | set(rb["removed"])
+
+    # 全部逆向完后，current = 第一次调样(2021-12-10)之前的名单（即2020-12的名单）
     pools["2020-12"] = sorted(current)
-    
+
     return pools
 
 

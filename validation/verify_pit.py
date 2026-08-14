@@ -45,3 +45,17 @@ for rb in REBALANCE_HISTORY:
     print(msg)
 n_partial = sum(1 for rb in REBALANCE_HISTORY if rb.get("partial"))
 print(f"  共{len(REBALANCE_HISTORY)}次调样, 其中{n_partial}次标注为部分推断")
+
+# 调样记录与终点名单的自洽性审计(v3新增)
+print("\n调样记录 vs 当前名单 自洽性:")
+cur = set(HS300_CURRENT)
+stuck, ghost = [], []
+for i, rb in enumerate(REBALANCE_HISTORY):
+    later_adds, later_rm = set(), set()
+    for rb2 in REBALANCE_HISTORY[i+1:]:
+        later_adds |= set(rb2["added"]); later_rm |= set(rb2["removed"])
+    stuck += [(rb["date"], t) for t in rb["removed"] if t in cur and t not in later_adds]
+    ghost += [(rb["date"], t) for t in rb["added"] if t not in cur and t not in later_rm]
+print(f"  调出但在当前名单且无再调入记录(逆向重构时永久留池): {len(stuck)} 例")
+print(f"  调入但不在当前名单且无再调出记录(逆向重构时永不入池): {len(ghost)} 例")
+print("  → 这些缺口来自5次partial调样的漏记, 也是池大小漂移(284~296)的原因")
